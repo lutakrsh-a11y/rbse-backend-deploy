@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RBSE Admin Studio</title>
+  <style>
+    :root{--bg:#060913;--surface:#0d1424;--card:#131d33;--border:rgba(148,163,184,.16);--text:#f8fafc;--muted:#94a3b8;--gold:#f59e0b;--cyan:#38bdf8;--indigo:#818cf8;--ok:#22c55e;--danger:#ef4444}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:radial-gradient(circle at top right,rgba(56,189,248,.12),transparent 40%),radial-gradient(circle at bottom left,rgba(245,158,11,.10),transparent 40%),var(--bg);color:var(--text);min-height:100vh;padding:14px;max-width:960px;margin:0 auto}
+    .hidden{display:none!important}
+    .card{background:rgba(19,29,51,.88);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+    .hero{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(245,158,11,.10));border:1px solid rgba(245,158,11,.28);border-radius:18px}
+    .hero h1{font-size:19px;font-weight:800;letter-spacing:-.3px}
+    .hero p{font-size:12px;color:var(--muted);margin-top:2px}
+    .pin-card{max-width:400px;margin:56px auto;text-align:center}
+    .logo-badge{width:54px;height:54px;margin:0 auto 14px;border-radius:16px;background:linear-gradient(135deg,var(--gold),var(--cyan));display:grid;place-items:center;font-size:24px;font-weight:800;color:#060913;box-shadow:0 8px 24px rgba(245,158,11,.3)}
+    .input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:#080d1a;color:var(--text);font-size:14px;margin-bottom:10px;outline:none;transition:.15s}
+    .input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,158,11,.15)}
+    .btn{border:none;border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn:active{transform:scale(.98)}
+    .btn-gold{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#060913;box-shadow:0 6px 20px rgba(245,158,11,.28)}
+    .btn-cyan{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff}
+    .btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}
+    .btn-ok{background:rgba(34,197,94,.18);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+    .btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+    @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+    .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:center}
+    .stat strong{font-size:20px;font-weight:800;display:block;background:linear-gradient(135deg,var(--cyan),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+    .tab{padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);color:var(--muted);border:1px solid var(--border);cursor:pointer;white-space:nowrap}
+    .tab.active{background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(56,189,248,.18));color:#fde68a;border-color:var(--gold)}
+    .step-lbl{font-size:12px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.6px;margin:12px 0 8px}
+    .chip-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+    .chip{padding:9px 13px;border-radius:12px;background:#090f1d;border:1px solid var(--border);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:.15s;user-select:none}
+    .chip.sel{background:rgba(56,189,248,.18);border-color:var(--cyan);color:#e0f2fe;box-shadow:0 0 0 2px rgba(56,189,248,.16)}
+    .chip.sel-gold{background:rgba(245,158,11,.2);border-color:var(--gold);color:#fef3c7;box-shadow:0 0 0 2px rgba(245,158,11,.16)}
+    .match-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.28);border-radius:12px;font-size:12.5px;color:#86efac;margin:10px 0 14px}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .key-box{background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(56,189,248,.10));border:1px solid rgba(34,197,94,.4);border-radius:16px;padding:16px;margin-top:14px}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#fde68a;font-weight:800;font-size:15px;letter-spacing:.5px}
+    .list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;flex-wrap:wrap}
+    .sub{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div id="blockView" class="card pin-card hidden">
+    <h1 style="color:var(--danger);margin-bottom:8px">Android-Only Admin</h1>
+    <p class="sub">This Admin Panel runs exclusively on Android devices.</p>
+  </div>
+
+  <div id="pinView" class="card pin-card hidden">
+    <div class="logo-badge">R</div>
+    <h1 style="font-size:21px;margin-bottom:6px">RBSE Admin Studio</h1>
+    <p class="sub" style="margin-bottom:18px">Enter Admin PIN to create custom subject keys &amp; manage device locks</p>
+    <input id="pinInput" type="password" class="input" placeholder="Enter Admin PIN" />
+    <button class="btn btn-gold" style="width:100%" onclick="loginAdmin()">Unlock Admin Studio</button>
+    <div id="pinErr" style="color:#fca5a5;font-size:12.5px;margin-top:10px"></div>
+  </div>
+
+  <div id="adminView" class="hidden">
+    <div class="hero">
+      <div>
+        <h1>RBSE Admin Studio</h1>
+        <p>Custom Subject Bundles &bull; 1-Device License Engine</p>
+      </div>
+      <button class="btn btn-danger" onclick="logoutAdmin()">Lock</button>
+    </div>
+
+    <div class="stats" id="statsGrid"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('create', this)">+ Create Custom Key</button>
+      <button class="tab" onclick="showTab('licenses', this)">Keys &amp; Devices</button>
+      <button class="tab" onclick="showTab('bundles', this)">Saved Bundles</button>
+    </div>
+
+    <div id="tab-create">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h2 style="font-size:16px;color:#fde68a">Custom Key Builder</h2>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:11.5px" onclick="resetBuilder()">Clear</button>
+        </div>
+
+        <div class="step-lbl">1. Select Class</div>
+        <div id="optCourses" class="chip-grid"></div>
+
+        <div class="step-lbl">2. Select Subjects (Tap to toggle)</div>
+        <div id="optSubjects" class="chip-grid"></div>
+
+        <div class="step-lbl">3. Audiobook Format (Optional)</div>
+        <div id="optTypes" class="chip-grid"></div>
+
+        <div class="match-bar">
+          <span id="matchText">Select class/subjects to preview audiobooks</span>
+          <strong id="matchSize">0 MB</strong>
+        </div>
+
+        <input id="bName" class="input" placeholder="Bundle Name (auto-filled from selection)" />
+        <div class="row-2">
+          <input id="kPrice" type="number" class="input" value="1000" placeholder="Price (INR)" />
+          <input id="kCount" type="number" class="input" value="1" min="1" max="500" placeholder="No. of Keys" />
+        </div>
+        <div class="row-2">
+          <input id="kDays" type="number" class="input" value="365" placeholder="Valid Days" />
+          <input id="kNote" class="input" placeholder="Student Name / Note" />
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;padding:13px" onclick="createCustomKey()">Create Key Now</button>
+        <div id="createErr" style="color:#fca5a5;font-size:12.5px;margin-top:8px"></div>
+
+        <div id="createdBox" class="key-box hidden">
+          <div style="font-size:12px;color:#86efac;font-weight:700;margin-bottom:6px">KEY READY (1-DEVICE LOCKED)</div>
+          <div id="createdKeyText" class="mono" style="margin-bottom:10px;word-break:break-all"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-ok" onclick="copyLastKeys()">Copy Key</button>
+            <button class="btn btn-cyan" onclick="shareWhatsApp()">Share on WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-licenses" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="font-size:15px;color:var(--cyan)">Issued Keys &amp; Device Locks</h2>
+          <button class="btn btn-ghost" style="padding:7px 11px;font-size:12px" onclick="exportCsv()">Export CSV</button>
+        </div>
+        <input id="licSearch" class="input" placeholder="Search key, device, student note..." oninput="loadLicenses()" />
+        <div id="licList"></div>
+      </div>
+    </div>
+
+    <div id="tab-bundles" class="hidden">
+      <div class="card">
+        <h2 style="font-size:15px;color:var(--cyan);margin-bottom:8px">Saved Custom Bundles</h2>
+        <div id="bundlesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_API = "https://homepage-thumbnails-london-yeah.trycloudflare.com";
+    let API_BASE = (!window.Capacitor && /^https?:$/i.test(location.protocol) && location.port === "8000") ? "" : (localStorage.getItem("rbse_admin_api_base") || DEFAULT_API);
+    const isAndroid = /android/i.test(navigator.userAgent || "") || !!window.Capacitor || location.hostname === "127.0.0.1" || location.hostname === "localhost";
+    let PIN = sessionStorage.getItem("rbse_admin_pin") || "";
+    let OPTS = { courses: [], subjects: [], ab_types: [], items: [] };
+    let selCourses = new Set(), selSubjects = new Set(), selTypes = new Set();
+    let lastCreatedKeys = [], lastBundleTitle = "";
+
+    if (!isAndroid) {
+      document.getElementById("blockView").classList.remove("hidden");
+    } else if (PIN) {
+      loadAdmin();
+    } else {
+      document.getElementById("pinView").classList.remove("hidden");
+    }
+
+    function hdrs(json = false) {
+      const h = { "X-Admin-Pin": PIN, "X-Client-Platform": "android" };
+      if (json) h["Content-Type"] = "application/json";
+      return h;
+    }
+
+    async function loginAdmin() {
+      PIN = document.getElementById("pinInput").value.trim();
+      document.getElementById("pinErr").textContent = "";
+      if (!PIN) return;
+      try {
+        const res = await fetch(API_BASE + "/api/admin/stats", { headers: hdrs() });
+        if (!res.ok) throw new Error("Invalid PIN");
+        sessionStorage.setItem("rbse_admin_pin", PIN);
+        document.getElementById("pinView").classList.add("hidden");
+        loadAdmin();
+      } catch (e) {
+        document.getElementById("pinErr").textContent = e.message;
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("rbse_admin_pin");
+      PIN = "";
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("pinView").classList.remove("hidden");
+    }
+
+    function showTab(id, el) {
+      ["create", "licenses", "bundles"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== id));
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    async function loadAdmin() {
+      document.getElementById("adminView").classList.remove("hidden");
+      const [st, opts, bnd] = await Promise.all([
+        fetch(API_BASE + "/api/admin/stats", { headers: hdrs() }).then(r => r.json()),
+        fetch(API_BASE + "/api/admin/catalog-options", { headers: hdrs() }).then(r => r.json()),
+        fetch(API_BASE + "/api/admin/bundles", { headers: hdrs() }).then(r => r.json())
+      ]);
+      OPTS = opts;
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat"><strong>${st.total_keys || 0}</strong><span>Keys</span></div>
+        <div class="stat"><strong>${st.bound_devices || 0}</strong><span>Devices</span></div>
+        <div class="stat"><strong>${st.total_streams || 0}</strong><span>Streams</span></div>
+        <div class="stat"><strong>${st.catalog_files || 0}</strong><span>Files</span></div>`;
+      renderBuilderChips();
+      renderBundles(bnd.bundles || []);
+      loadLicenses();
+    }
+
+    function toggleChip(setRef, val) {
+      if (setRef.has(val)) setRef.delete(val); else setRef.add(val);
+      renderBuilderChips();
+    }
+
+    function resetBuilder() {
+      selCourses.clear(); selSubjects.clear(); selTypes.clear();
+      document.getElementById("bName").value = "";
+      document.getElementById("createdBox").classList.add("hidden");
+      renderBuilderChips();
+    }
+
+    function renderBuilderChips() {
+      document.getElementById("optCourses").innerHTML = (OPTS.courses || []).map(c =>
+        `<div class="chip ${selCourses.has(c) ? 'sel-gold' : ''}" onclick="toggleChip(selCourses,'${c}')">${c.replace(/_/g," ")}</div>`).join("");
+
+      // Filter subjects available for selected courses (or all if none selected)
+      const availSubjs = new Set();
+      (OPTS.items || []).forEach(it => {
+        if (!selCourses.size || selCourses.has(it.course)) availSubjs.add(it.subject);
+      });
+      const subjList = [...availSubjs].sort();
+      document.getElementById("optSubjects").innerHTML = subjList.map(s =>
+        `<div class="chip ${selSubjects.has(s) ? 'sel' : ''}" onclick="toggleChip(selSubjects,'${s}')">${s}</div>`).join("");
+
+      document.getElementById("optTypes").innerHTML = (OPTS.ab_types || []).map(t =>
+        `<div class="chip ${selTypes.has(t) ? 'sel' : ''}" onclick="toggleChip(selTypes,'${t}')">${t.replace(/^\d+_/,"").replace(/_/g," ")}</div>`).join("");
+
+      const matched = (OPTS.items || []).filter(it =>
+        (!selCourses.size || selCourses.has(it.course)) &&
+        (!selSubjects.size || selSubjects.has(it.subject)) &&
+        (!selTypes.size || selTypes.has(it.ab_type))
+      );
+      const mb = matched.reduce((a, b) => a + (b.size_mb || 0), 0);
+      document.getElementById("matchText").textContent = `${matched.length} Audiobooks Selected`;
+      document.getElementById("matchSize").textContent = mb >= 1024 ? (mb / 1024).toFixed(2) + " GB" : mb.toFixed(0) + " MB";
+
+      const clsPart = selCourses.size ? [...selCourses].map(x => x.replace("_RBSE","").replace(/_/g," ")).join("+") : "All Classes";
+      const subPart = selSubjects.size ? [...selSubjects].join(", ") : "All Subjects";
+      document.getElementById("bName").value = `${clsPart} — ${subPart}`;
+    }
+
+    async function createCustomKey() {
+      document.getElementById("createErr").textContent = "";
+      const courses = [...selCourses], subjects = [...selSubjects], ab_types = [...selTypes];
+      const name = document.getElementById("bName").value.trim() || "Custom RBSE Pack";
+      const price_inr = parseInt(document.getElementById("kPrice").value || "1000", 10);
+      const count = parseInt(document.getElementById("kCount").value || "1", 10);
+      const valid_days = parseInt(document.getElementById("kDays").value || "365", 10);
+      const note = document.getElementById("kNote").value.trim();
+
+      try {
+        let bundle_id = "";
+        let course_scope = "ALL";
+        if (courses.length || subjects.length || ab_types.length) {
+          const br = await fetch(API_BASE + "/api/admin/bundles", {
+            method: "POST", headers: hdrs(true),
+            body: JSON.stringify({ name, description: "", price_inr, courses, subjects, ab_types })
+          });
+          const bd = await br.json();
+          if (!br.ok) throw new Error(bd.detail || "Bundle creation failed");
+          bundle_id = bd.bundle_id;
+          course_scope = courses[0] || "ALL";
+        }
+        const gr = await fetch(API_BASE + "/api/admin/generate", {
+          method: "POST", headers: hdrs(true),
+          body: JSON.stringify({ bundle_id, course_scope, count, price_inr, valid_days, note })
+        });
+        const gd = await gr.json();
+        if (!gr.ok) throw new Error(gd.detail || "Key generation failed");
+        lastCreatedKeys = gd.sample || [];
+        lastBundleTitle = name;
+        document.getElementById("createdKeyText").textContent = lastCreatedKeys.join("\n");
+        document.getElementById("createdBox").classList.remove("hidden");
+        loadAdmin();
+      } catch (e) {
+        document.getElementById("createErr").textContent = e.message;
+      }
+    }
+
+    function copyLastKeys() {
+      navigator.clipboard.writeText(lastCreatedKeys.join("\n"));
+    }
+    function shareWhatsApp() {
+      const msg = `RBSE Master Audiobooks Access\nCourse: ${lastBundleTitle}\nLicense Key: ${lastCreatedKeys[0] || ""}\n(Valid for 1 Device Only)`;
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    }
+
+    function renderBundles(bundles) {
+      document.getElementById("bundlesList").innerHTML = bundles.length ? bundles.map(b => `
+        <div class="list-row">
+          <div><strong>${b.name}</strong> <span style="color:var(--gold)">&#8377;${b.price_inr}</span><div class="sub">Courses: ${b.courses_json} &bull; Subjects: ${b.subjects_json}</div></div>
+          <button class="btn btn-danger" style="padding:7px 11px;font-size:12px" onclick="delBundle('${b.id}')">Delete</button>
+        </div>`).join("") : "<p class='sub'>No custom bundles saved yet.</p>";
+    }
+
+    async function delBundle(id) {
+      await fetch(API_BASE + "/api/admin/bundles/" + id, { method: "DELETE", headers: hdrs() });
+      const bnd = await fetch(API_BASE + "/api/admin/bundles", { headers: hdrs() }).then(x => x.json());
+      renderBundles(bnd.bundles || []);
+    }
+
+    async function exportCsv() {
+      const r = await fetch(API_BASE + "/api/admin/export", { headers: hdrs() });
+      const txt = await r.text();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv" }));
+      a.download = "rbse_license_keys.csv";
+      a.click();
+    }
+
+    async function loadLicenses() {
+      const q = encodeURIComponent(document.getElementById("licSearch").value || "");
+      const r = await fetch(API_BASE + `/api/admin/licenses?limit=100&search=${q}`, { headers: hdrs() });
+      const d = await r.json();
+      document.getElementById("licList").innerHTML = (d.items || []).map(it => `
+        <div class="list-row">
+          <div>
+            <span class="mono" style="font-size:13px">${it.key}</span> &bull; <strong>${it.status}</strong> &bull; &#8377;${it.price_inr || 1000}
+            <div class="sub">${it.note ? it.note + " &bull; " : ""}Scope: ${it.bundle_id || it.course_scope} &bull; Device: ${it.device_id || "Unlocked"} &bull; Streams: ${it.stream_count || 0}</div>
+          </div>
+          <button class="btn ${it.status === 'active' ? 'btn-danger' : 'btn-ok'}" style="padding:7px 11px;font-size:12px" onclick="toggleKey('${it.key}','${it.status === 'active' ? 'revoked' : 'active'}')">
+            ${it.status === 'active' ? 'Revoke' : 'Activate'}
+          </button>
+        </div>`).join("") || "<p class='sub'>No keys found.</p>";
+    }
+
+    async function toggleKey(key, status) {
+      await fetch(API_BASE + "/api/admin/status", { method: "POST", headers: hdrs(true), body: JSON.stringify({ key, status }) });
+      loadLicenses();
+    }
+  </script>
+</body>
+</html>
