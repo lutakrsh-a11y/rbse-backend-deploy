@@ -136,9 +136,21 @@
           <div class="brand-sub"><span>Smart Chapter Studio</span><span id="bundleBadge" class="badge hidden"></span></div>
         </div>
       </div>
-      <button id="logoutBtn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+      <div class="ctrl-grp">
+        <button id="updBtn" class="btn btn-ghost" style="padding:7px 11px;font-size:11.5px" onclick="checkAppUpdate(true)" title="Check for updates">v2.1.0</button>
+        <button id="logoutBtn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+      </div>
     </div>
   </header>
+  <div id="updateBanner" class="hidden" style="max-width:1120px;margin:10px auto 0;padding:0 16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(56,189,248,.16));border:1px solid rgba(16,185,129,.4)">
+      <div style="min-width:0">
+        <div style="font-size:11px;font-weight:800;color:#6ee7b7;text-transform:uppercase">Update Available</div>
+        <div id="updateMsg" style="font-size:13px;font-weight:600">New version ready!</div>
+      </div>
+      <button class="btn btn-primary" style="padding:8px 14px;flex-shrink:0" onclick="applyAppUpdate()">Update Now</button>
+    </div>
+  </div>
 
   <main id="loginView" class="login-wrap">
     <div class="login-box">
@@ -708,6 +720,42 @@
       }
     }, 10000);
 
+    const APP_VERSION = "2.1.0";
+    let latestUpdateUrl = DEFAULT_API + "/";
+
+    async function checkAppUpdate(manual = false) {
+      try {
+        const res = await fetch(API_BASE + "/api/app-version?_t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("offline");
+        const d = await res.json();
+        latestUpdateUrl = d.download_url || (API_BASE || location.origin) + "/";
+        if (d.version && d.version !== APP_VERSION) {
+          document.getElementById("updateMsg").textContent = `v${d.version} — ${d.notes || "Performance & UI improvements"}`;
+          document.getElementById("updateBanner").classList.remove("hidden");
+        } else if (manual) {
+          const btn = document.getElementById("updBtn");
+          btn.textContent = "Up to date";
+          setTimeout(() => btn.textContent = "v" + APP_VERSION, 2200);
+        }
+      } catch (_) {
+        if (manual) {
+          const btn = document.getElementById("updBtn");
+          btn.textContent = "Retry";
+          setTimeout(() => btn.textContent = "v" + APP_VERSION, 2000);
+        }
+      }
+    }
+
+    function applyAppUpdate() {
+      try { caches && caches.keys().then(ks => ks.forEach(k => caches.delete(k))); } catch (_) {}
+      if (window.Capacitor) {
+        window.open(latestUpdateUrl, "_blank");
+      } else {
+        location.href = latestUpdateUrl + (latestUpdateUrl.includes("?") ? "&" : "?") + "v=" + Date.now();
+      }
+    }
+
+    checkAppUpdate(false);
     if (TOKEN) loadCatalog();
   </script>
 </body>

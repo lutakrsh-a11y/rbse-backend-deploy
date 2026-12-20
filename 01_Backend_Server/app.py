@@ -346,6 +346,17 @@ def admin_page(request: Request):
     return open(os.path.join(FRONTEND_DIR, "admin.html"), encoding="utf-8").read()
 
 
+@app.get("/api/app-version")
+def app_version():
+    return {
+        "version": os.environ.get("APP_VERSION", "2.1.0"),
+        "min_version": "1.0.0",
+        "notes": os.environ.get("APP_UPDATE_NOTES", "Smart Chapter Grouping, Progress Studio, Auto-Update Check"),
+        "download_url": os.environ.get("APP_DOWNLOAD_URL", "https://rbse-audiobook-backend.onrender.com/"),
+        "force_update": os.environ.get("APP_FORCE_UPDATE", "0") == "1",
+    }
+
+
 @app.get("/manifest.json")
 def pwa_manifest():
     return {
