@@ -349,9 +349,9 @@ def admin_page(request: Request):
 @app.get("/api/app-version")
 def app_version():
     return {
-        "version": os.environ.get("APP_VERSION", "2.1.0"),
+        "version": os.environ.get("APP_VERSION", "2.2.0"),
         "min_version": "1.0.0",
-        "notes": os.environ.get("APP_UPDATE_NOTES", "Smart Chapter Grouping, Progress Studio, Auto-Update Check"),
+        "notes": os.environ.get("APP_UPDATE_NOTES", "3-Step Flow: Subject → Audio Type → Chapter & Topic List"),
         "download_url": os.environ.get("APP_DOWNLOAD_URL", "https://rbse-audiobook-backend.onrender.com/"),
         "force_update": os.environ.get("APP_FORCE_UPDATE", "0") == "1",
     }

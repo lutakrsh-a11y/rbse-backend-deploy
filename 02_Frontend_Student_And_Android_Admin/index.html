@@ -137,7 +137,7 @@
         </div>
       </div>
       <div class="ctrl-grp">
-        <button id="updBtn" class="btn btn-ghost" style="padding:7px 11px;font-size:11.5px" onclick="checkAppUpdate(true)" title="Check for updates">v2.1.0</button>
+        <button id="updBtn" class="btn btn-ghost" style="padding:7px 11px;font-size:11.5px" onclick="checkAppUpdate(true)" title="Check for updates">v2.2.0</button>
         <button id="logoutBtn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
       </div>
     </div>
@@ -190,14 +190,14 @@
 
     <div class="nav-row" style="justify-content:space-between">
       <div class="nav-seg">
-        <button id="modeAudio" class="seg-btn active" onclick="setMode('audio')">Chapters</button>
+        <button id="modeAudio" class="seg-btn active" onclick="setMode('audio')">Subjects</button>
         <button id="modeFav" class="seg-btn" onclick="setMode('fav')">Favorites</button>
         <button id="modeNotes" class="seg-btn" onclick="setMode('notes')">Notes</button>
         <button id="modeStats" class="seg-btn" onclick="setMode('stats')">My Progress</button>
       </div>
-      <div id="viewToggle" class="nav-seg">
-        <button id="grpOnBtn" class="seg-btn active" onclick="setSmartGroup(true)">Smart Grouped</button>
-        <button id="grpOffBtn" class="seg-btn" onclick="setSmartGroup(false)">By Format</button>
+      <div id="viewToggle" class="nav-seg hidden">
+        <button id="grpOnBtn" class="seg-btn active" onclick="setSmartGroup(true)">By Chapter</button>
+        <button id="grpOffBtn" class="seg-btn" onclick="setSmartGroup(false)">Flat List</button>
       </div>
     </div>
 
@@ -458,19 +458,23 @@
     function setMode(m) {
       MODE = m; activeClusterKey = null;
       ["audio","fav","notes","stats"].forEach(x => document.getElementById("mode" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", m === x));
-      document.getElementById("viewToggle").classList.toggle("hidden", m !== "audio");
+      document.getElementById("viewToggle").classList.toggle("hidden", !(m === "audio" && selSubj && selType));
       renderTabs();
     }
     function setSmartGroup(flag) {
       SMART_GROUP = flag; activeClusterKey = null;
       document.getElementById("grpOnBtn").classList.toggle("active", flag);
       document.getElementById("grpOffBtn").classList.toggle("active", !flag);
-      renderTabs();
+      renderMain();
     }
+    function goStepSubjects() { selSubj = ""; selType = ""; activeClusterKey = null; renderTabs(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function goStepTypes(subj) { if (subj) selSubj = subj; selType = ""; activeClusterKey = null; renderTabs(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function goStepChapters(type) { selType = type; activeClusterKey = null; renderTabs(); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
     function renderTabs() {
       const cEl = document.getElementById("courseTabs"), sEl = document.getElementById("subjectCards"), tEl = document.getElementById("typeTabs");
       cEl.innerHTML = ""; sEl.innerHTML = ""; tEl.innerHTML = "";
+      document.getElementById("viewToggle").classList.toggle("hidden", !(MODE === "audio" && selSubj && selType));
       if (MODE === "fav" || MODE === "stats") { renderMain(); return; }
       if (MODE === "notes") {
         const cats = Object.keys(CATALOG.notes || {});
@@ -483,28 +487,11 @@
       }
       const courses = Object.keys(CATALOG.audiobooks || {});
       if (!courses.includes(selCourse)) selCourse = courses[0] || "";
-      courses.forEach(c => {
-        const b = document.createElement("button"); b.className = "pill gold" + (c === selCourse ? " active" : "");
-        b.textContent = c.replace(/_/g, " "); b.onclick = () => { selCourse = c; selSubj = ""; selType = ""; activeClusterKey = null; renderTabs(); }; cEl.appendChild(b);
-      });
-      const subjObj = CATALOG.audiobooks[selCourse] || {};
-      const subjs = Object.keys(subjObj).sort();
-      if (!subjs.includes(selSubj)) selSubj = subjs[0] || "";
-      subjs.forEach(s => {
-        const allInSubj = Object.values(subjObj[s] || {}).flat();
-        const chCount = clusterChapters(allInSubj).length;
-        const mb = allInSubj.reduce((a, x) => a + (x.size_mb || 0), 0);
-        const card = document.createElement("div"); card.className = "subj-card" + (s === selSubj ? " active" : "");
-        card.innerHTML = `<div class="subj-icon">${esc(selCourse.replace("_RBSE","").replace(/_/g," "))}</div><strong>${esc(s)}</strong><span>${chCount} Chapters &bull; ${allInSubj.length} Audios &bull; ${mb >= 1024 ? (mb/1024).toFixed(1)+" GB" : mb.toFixed(0)+" MB"}</span>`;
-        card.onclick = () => { selSubj = s; selType = ""; activeClusterKey = null; renderTabs(); }; sEl.appendChild(card);
-      });
-      if (!SMART_GROUP) {
-        const types = Object.keys(subjObj[selSubj] || {}).sort((a, b) => (TYPE_META[a]?.order || 9) - (TYPE_META[b]?.order || 9));
-        if (!types.includes(selType)) selType = types[0] || "";
-        types.forEach(t => {
-          const b = document.createElement("button"); b.className = "pill" + (t === selType ? " active" : "");
-          b.textContent = TYPE_META[t]?.label || t.replace(/^\d+_/,"").replace(/_/g," ");
-          b.onclick = () => { selType = t; renderMain(); }; tEl.appendChild(b);
+      // Show course pills only when selecting subject & multiple courses exist
+      if (!selSubj && courses.length > 1) {
+        courses.forEach(c => {
+          const b = document.createElement("button"); b.className = "pill gold" + (c === selCourse ? " active" : "");
+          b.textContent = c.replace(/_/g, " "); b.onclick = () => { selCourse = c; selSubj = ""; selType = ""; activeClusterKey = null; renderTabs(); }; cEl.appendChild(b);
         });
       }
       renderMain();
@@ -584,53 +571,95 @@
         return;
       }
 
-      const subjObj = (CATALOG.audiobooks[selCourse] || {})[selSubj] || {};
+      const courseObj = CATALOG.audiobooks[selCourse] || {};
+      const subjs = Object.keys(courseObj).sort();
+
+      // STEP 1: Subject Selection
+      if (!selSubj || !courseObj[selSubj]) {
+        const courseLabel = selCourse.replace(/_/g, " ");
+        area.innerHTML = `<div class="sec-head"><h2>Step 1: Select Subject</h2><span>${esc(courseLabel)} &bull; ${subjs.length} Subjects</span></div>
+          <div class="subj-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${subjs.map(s => {
+            const allInSubj = Object.values(courseObj[s] || {}).flat();
+            const typeCount = Object.keys(courseObj[s] || {}).length;
+            const mb = allInSubj.reduce((a, x) => a + (x.size_mb || 0), 0);
+            const started = allInSubj.filter(x => progMap[x.id] && progMap[x.id].pos > 5).length;
+            const pct = allInSubj.length ? Math.round((started / allInSubj.length) * 100) : 0;
+            return `<div class="ch-card" onclick='goStepTypes(${JSON.stringify(s)})'>
+              <div class="ch-top">
+                <div style="min-width:0">
+                  <div class="subj-icon">${esc(courseLabel)}</div>
+                  <div class="ch-title" style="font-size:17px;margin-top:4px">${esc(s)}</div>
+                  <div class="item-meta">${typeCount} Audio Types &bull; ${allInSubj.length} Tracks &bull; ${mb >= 1024 ? (mb/1024).toFixed(1)+" GB" : mb.toFixed(0)+" MB"}</div>
+                </div>
+                <span class="ch-num">OPEN &rsaquo;</span>
+              </div>
+              ${pct > 0 ? `<div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>` : ""}
+            </div>`;
+          }).join("") || "<p style='color:var(--muted)'>No subjects available in this course.</p>"}</div>`;
+        return;
+      }
+
+      const subjObj = courseObj[selSubj] || {};
+      const types = Object.keys(subjObj).sort((a, b) => (TYPE_META[a]?.order || 9) - (TYPE_META[b]?.order || 9));
+
+      // STEP 2: Audio Type Selection
+      if (!selType || !subjObj[selType]) {
+        area.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="btn btn-ghost" style="padding:7px 12px" onclick="goStepSubjects()">&larr; Subjects</button>
+            <span style="color:var(--muted);font-size:13px">&rsaquo;</span>
+            <span style="font-weight:700;font-size:13.5px">${esc(selSubj)}</span>
+          </div>
+          <div class="sec-head"><h2>Step 2: Select Audio Type</h2><span>${esc(selSubj)} &bull; ${types.length} Formats</span></div>
+          <div class="ch-grid">${types.map(t => {
+            const list = subjObj[t] || [];
+            const mb = list.reduce((a, x) => a + (x.size_mb || 0), 0);
+            const tm = TYPE_META[t] || { label: t.replace(/^\d+_/,"").replace(/_/g," "), short: "Audio", cls: "" };
+            const chCnt = clusterChapters(list).length;
+            return `<div class="ch-card" onclick='goStepChapters(${JSON.stringify(t)})'>
+              <div class="ch-top">
+                <div style="min-width:0">
+                  <div class="ch-title" style="font-size:16px">${esc(tm.label)}</div>
+                  <div class="item-meta">${chCnt} Chapters &bull; ${list.length} Audios &bull; ${mb >= 1024 ? (mb/1024).toFixed(2)+" GB" : mb.toFixed(0)+" MB"}</div>
+                </div>
+                <span class="chip ${tm.cls}">${esc(tm.short)}</span>
+              </div>
+              <div style="font-size:12px;color:#93c5fd;font-weight:600;margin-top:4px">Tap to view chapters &amp; topics &rsaquo;</div>
+            </div>`;
+          }).join("") || "<p style='color:var(--muted)'>No audio types found for this subject.</p>"}</div>`;
+        return;
+      }
+
+      // STEP 3: Chapter & Topic Name List
+      const items = [...(subjObj[selType] || [])].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      const tm = TYPE_META[selType] || { label: selType.replace(/^\d+_/,"").replace(/_/g," "), short: "Audio", cls: "" };
+      curList = items;
+      const bread = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button class="btn btn-ghost" style="padding:7px 12px" onclick="goStepSubjects()">Subjects</button>
+          <span style="color:var(--muted);font-size:13px">&rsaquo;</span>
+          <button class="btn btn-ghost" style="padding:7px 12px" onclick="goStepTypes()">${esc(selSubj)}</button>
+          <span style="color:var(--muted);font-size:13px">&rsaquo;</span>
+          <span style="font-weight:700;font-size:13.5px">${esc(tm.label)}</span>
+        </div>`;
+
       if (!SMART_GROUP) {
-        const items = subjObj[selType] || [];
-        curList = items;
-        area.innerHTML = `<div class="sec-head"><h2>${esc(selSubj)} &mdash; ${esc(TYPE_META[selType]?.label || selType)}</h2><span>${items.length} Tracks</span></div>
+        area.innerHTML = `${bread}
+          <div class="sec-head"><h2>${esc(selSubj)} &mdash; ${esc(tm.label)}</h2><span>${items.length} Chapters / Topics</span></div>
           <div class="item-list">${items.map(renderAudioRow).join("") || "<p style='color:var(--muted)'>No tracks.</p>"}</div>`;
         return;
       }
 
-      // SMART CHAPTER GROUPED VIEW
-      const allInSubj = Object.values(subjObj).flat();
-      const clusters = clusterChapters(allInSubj);
-
-      if (activeClusterKey) {
-        const cl = clusters.find(c => c.key === activeClusterKey);
-        if (cl) {
-          curList = cl.items;
-          const byType = {};
-          cl.items.forEach(it => (byType[it.ab_type] ||= []).push(it));
+      const clusters = clusterChapters(items);
+      area.innerHTML = `${bread}
+        <div class="sec-head"><h2>Step 3: Chapters &amp; Topics</h2><span>${clusters.length} Chapters &bull; ${items.length} Audios</span></div>
+        ${clusters.map(cl => {
           const relNotes = findRelatedNotes(cl);
-          const groupsHtml = Object.keys(byType).sort((a, b) => (TYPE_META[a]?.order || 9) - (TYPE_META[b]?.order || 9)).map(t => `
-            <div class="group-label">${esc(TYPE_META[t]?.label || t.replace(/^\d+_/,"").replace(/_/g," "))} (${byType[t].length})</div>
-            <div class="item-list">${byType[t].map(renderAudioRow).join("")}</div>`).join("");
-          const notesHtml = relNotes.length ? `<div class="group-label">Related Notes &amp; Cheat Cards (${relNotes.length})</div>
-            <div class="item-list">${relNotes.map(n => `<div class="item" onclick='openDocById("${n.id}")'><div><div class="item-title">${esc(n.name)}</div><div class="item-meta">${n.size_mb} MB &bull; ${esc(n.ext.toUpperCase())}</div></div><button class="mini">Read</button></div>`).join("")}</div>` : "";
-          area.innerHTML = `<button class="btn btn-ghost" style="margin-bottom:10px" onclick="closeCluster()">&larr; Back to ${esc(selSubj)} Chapters</button>
-            <div class="hub-head">
-              <span class="ch-num ${cl.badgeCls}">${esc(cl.badge)}</span>
-              <h2>${esc(cl.title)}</h2>
-              <div class="hero-meta">${cl.items.length} study ways available &bull; ${cl.types.length} formats &bull; ${cl.totalMb.toFixed(1)} MB total</div>
-            </div>${groupsHtml}${notesHtml}`;
-          return;
-        }
-      }
-
-      area.innerHTML = `<div class="sec-head"><h2>${esc(selSubj)} Chapters (${clusters.length})</h2><span>Tap any chapter to see all ways (Long, Short, Topic-Wise, Viva, Notes)</span></div>
-        <div class="ch-grid">${clusters.map(cl => {
-          const chips = cl.types.map(t => `<span class="chip ${TYPE_META[t]?.cls || ""}">${esc(TYPE_META[t]?.short || "Audio")}</span>`).join("");
-          return `<div class="ch-card" onclick='openCluster(${JSON.stringify(cl.key)})'>
-            <div class="ch-top">
-              <div style="min-width:0"><div class="ch-title">${esc(cl.title)}</div><div class="item-meta">${cl.items.length} audios &bull; ${cl.totalMb >= 1024 ? (cl.totalMb/1024).toFixed(2)+" GB" : cl.totalMb.toFixed(0)+" MB"}</div></div>
-              <span class="ch-num ${cl.badgeCls}">${esc(cl.badge)}</span>
-            </div>
-            <div class="ch-chips">${chips}</div>
-            ${cl.progress > 0 ? `<div class="prog-track"><div class="prog-fill" style="width:${cl.progress}%"></div></div>` : ""}
-          </div>`;
-        }).join("")}</div>`;
+          return `<div class="group-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px">
+            <span><span class="ch-num ${cl.badgeCls}" style="margin-right:8px">${esc(cl.badge)}</span>${esc(cl.title)}</span>
+            <span style="color:var(--muted);font-size:11.5px">${cl.items.length} topic(s)</span>
+          </div>
+          <div class="item-list">${cl.items.map(renderAudioRow).join("")}</div>
+          ${relNotes.length ? `<div class="item-list" style="margin-top:6px">${relNotes.slice(0,2).map(n => `<div class="item" style="border-style:dashed" onclick='openDocById("${n.id}")'><div style="min-width:0"><div class="item-title" style="font-size:12.5px">Note: ${esc(n.name)}</div><div class="item-meta">${n.size_mb} MB &bull; ${esc(n.ext.toUpperCase())}</div></div><button class="mini">Read</button></div>`).join("")}</div>` : ""}`;
+        }).join("") || "<p style='color:var(--muted)'>No chapters found.</p>"}`;
     }
 
     function openDocById(id) {
@@ -720,7 +749,7 @@
       }
     }, 10000);
 
-    const APP_VERSION = "2.1.0";
+    const APP_VERSION = "2.2.0";
     let latestUpdateUrl = DEFAULT_API + "/";
 
     async function checkAppUpdate(manual = false) {
