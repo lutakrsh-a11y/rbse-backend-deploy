@@ -346,6 +346,18 @@ def admin_page(request: Request):
     return open(os.path.join(FRONTEND_DIR, "admin.html"), encoding="utf-8").read()
 
 
+@app.get("/api/admin/backup-status")
+def admin_backup_status(request: Request, x_admin_pin: str | None = Header(default=None), x_client_platform: str | None = Header(default=None)):
+    _require_admin(request, x_admin_pin, x_client_platform)
+    return db.get_sync_status()
+
+
+@app.post("/api/admin/backup-now")
+def admin_backup_now(request: Request, x_admin_pin: str | None = Header(default=None), x_client_platform: str | None = Header(default=None)):
+    _require_admin(request, x_admin_pin, x_client_platform)
+    return db.sync_to_drive_now(reason="admin_manual")
+
+
 @app.get("/api/app-version")
 def app_version():
     return {

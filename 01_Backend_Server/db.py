@@ -4,6 +4,8 @@ import json
 import os
 import secrets
 import sqlite3
+import subprocess
+import tempfile
 import threading
 import time
 from datetime import datetime, timedelta
@@ -11,6 +13,98 @@ from datetime import datetime, timedelta
 DB_PATH = os.environ.get("DB_PATH") or os.path.join(os.path.dirname(__file__), "app_licenses.db")
 os.makedirs(os.path.dirname(os.path.abspath(DB_PATH)), exist_ok=True)
 _LOCK = threading.Lock()
+
+# --- Google Drive Permanent Auto-Sync ---
+DRIVE_DB_SYNC = os.environ.get("DRIVE_DB_SYNC", "1") == "1"
+DRIVE_DB_REMOTE_PATH = (
+    os.environ.get("DRIVE_DB_REMOTE_PATH")
+    or f"{os.environ.get('RCLONE_REMOTE', 'drive')}:APP_LIBRARY_ROOT/_system_backup/app_licenses.db"
+)
+_SYNC_LOCK = threading.Lock()
+_SYNC_TIMER: threading.Timer | None = None
+_SYNC_STATE = {
+    "enabled": DRIVE_DB_SYNC,
+    "remote_path": DRIVE_DB_REMOTE_PATH,
+    "last_sync_ok": None,
+    "last_sync_at": None,
+    "last_reason": "",
+    "last_size_bytes": 0,
+    "last_error": "",
+    "total_syncs": 0,
+}
+
+
+def get_sync_status() -> dict:
+    with _SYNC_LOCK:
+        return dict(_SYNC_STATE)
+
+
+def sync_to_drive_now(reason: str = "manual") -> dict:
+    if not DRIVE_DB_SYNC:
+        return {"ok": False, "error": "DRIVE_DB_SYNC disabled"}
+    tmp_path = ""
+    with _SYNC_LOCK:
+        try:
+            fd, tmp_path = tempfile.mkstemp(prefix="rbse_backup_", suffix=".db")
+            os.close(fd)
+            with _LOCK:
+                src = sqlite3.connect(DB_PATH, check_same_thread=False)
+                dst = sqlite3.connect(tmp_path)
+                try:
+                    src.backup(dst)
+                    dst.commit()
+                finally:
+                    dst.close()
+                    src.close()
+            sz = os.path.getsize(tmp_path)
+            res = subprocess.run(
+                ["rclone", "copyto", tmp_path, DRIVE_DB_REMOTE_PATH, "--retries", "2"],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            if res.returncode != 0:
+                err = (res.stderr or res.stdout or "rclone copyto failed").strip()[:400]
+                _SYNC_STATE.update({
+                    "last_sync_ok": False,
+                    "last_reason": reason,
+                    "last_error": err,
+                })
+                return {"ok": False, "error": err, "remote_path": DRIVE_DB_REMOTE_PATH}
+            now_iso = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
+            _SYNC_STATE.update({
+                "last_sync_ok": True,
+                "last_sync_at": now_iso,
+                "last_reason": reason,
+                "last_size_bytes": sz,
+                "last_error": "",
+                "total_syncs": _SYNC_STATE["total_syncs"] + 1,
+            })
+            return {"ok": True, "synced_at": now_iso, "size_bytes": sz, "remote_path": DRIVE_DB_REMOTE_PATH}
+        except Exception as exc:
+            err = str(exc)[:400]
+            _SYNC_STATE.update({"last_sync_ok": False, "last_reason": reason, "last_error": err})
+            return {"ok": False, "error": err}
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+
+
+def schedule_drive_sync(reason: str = "write", delay: float = 2.0):
+    global _SYNC_TIMER
+    if not DRIVE_DB_SYNC:
+        return
+    def _run():
+        sync_to_drive_now(reason=reason)
+    with _SYNC_LOCK:
+        if _SYNC_TIMER is not None:
+            _SYNC_TIMER.cancel()
+        _SYNC_TIMER = threading.Timer(delay, _run)
+        _SYNC_TIMER.daemon = True
+        _SYNC_TIMER.start()
 
 
 def get_conn():
@@ -124,6 +218,7 @@ def generate_bulk_keys(
             except sqlite3.IntegrityError:
                 continue
         c.commit()
+    schedule_drive_sync("generate_keys", delay=1.5)
     return created
 
 
@@ -150,6 +245,7 @@ def verify_and_bind_key(key: str, device_id: str, device_info: str = "", ip: str
             )
             c.commit()
             row = c.execute("SELECT * FROM licenses WHERE key = ?", (key,)).fetchone()
+            schedule_drive_sync("device_bind", delay=1.5)
         elif row["device_id"] != device_id:
             return False, "Key permanently locked to another device! Sharing is blocked.", None
         else:
@@ -184,7 +280,10 @@ def set_key_status(key: str, status: str) -> bool:
     with _LOCK, get_conn() as c:
         cur = c.execute("UPDATE licenses SET status = ? WHERE key = ?", (status, key.strip().upper()))
         c.commit()
-        return cur.rowcount > 0
+        ok = cur.rowcount > 0
+    if ok:
+        schedule_drive_sync("status_change", delay=1.5)
+    return ok
 
 
 def list_licenses(limit: int = 200, search: str = "") -> list[dict]:
@@ -289,7 +388,10 @@ def create_bundle(
         )
         c.commit()
         row = c.execute("SELECT * FROM custom_bundles WHERE id = ?", (b_id,)).fetchone()
-        return dict(row) if row else {}
+        res = dict(row) if row else {}
+    if res:
+        schedule_drive_sync("create_bundle", delay=1.5)
+    return res
 
 
 def list_bundles() -> list[dict]:
@@ -312,7 +414,10 @@ def delete_bundle(bundle_id: str) -> bool:
     with _LOCK, get_conn() as c:
         cur = c.execute("DELETE FROM custom_bundles WHERE id = ?", (bundle_id.strip(),))
         c.commit()
-        return cur.rowcount > 0
+        ok = cur.rowcount > 0
+    if ok:
+        schedule_drive_sync("delete_bundle", delay=1.5)
+    return ok
 
 
 def save_progress(key: str, item_id: str, pos: float, dur: float) -> bool:
@@ -335,7 +440,8 @@ def save_progress(key: str, item_id: str, pos: float, dur: float) -> bool:
             (key, item_id, float(pos or 0.0), float(dur or 0.0), now_ts),
         )
         c.commit()
-        return True
+    schedule_drive_sync("progress", delay=15.0)
+    return True
 
 
 def get_progress(key: str, item_id: str = "") -> dict | list[dict] | None:
