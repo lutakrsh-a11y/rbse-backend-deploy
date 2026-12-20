@@ -139,8 +139,8 @@
   <audio id="audioEl" preload="metadata" crossorigin="anonymous"></audio>
 
   <script>
-    const DEFAULT_API = "https://homepage-thumbnails-london-yeah.trycloudflare.com";
-    let API_BASE = (!window.Capacitor && /^https?:$/i.test(location.protocol) && location.port === "8000") ? "" : (localStorage.getItem("rbse_api_base") || DEFAULT_API);
+    const DEFAULT_API = "https://rbse-audiobook-backend.onrender.com";
+    let API_BASE = (!window.Capacitor && /^https?:$/i.test(location.protocol) && (location.hostname === "rbse-audiobook-backend.onrender.com" || location.port === "8000")) ? "" : DEFAULT_API;
 
     function getDeviceId() {
       let id = localStorage.getItem("rbse_device_id");

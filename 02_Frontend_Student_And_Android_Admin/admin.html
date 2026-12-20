@@ -142,8 +142,8 @@
   </div>
 
   <script>
-    const DEFAULT_API = "https://homepage-thumbnails-london-yeah.trycloudflare.com";
-    let API_BASE = (!window.Capacitor && /^https?:$/i.test(location.protocol) && location.port === "8000") ? "" : (localStorage.getItem("rbse_admin_api_base") || DEFAULT_API);
+    const DEFAULT_API = "https://rbse-audiobook-backend.onrender.com";
+    let API_BASE = (!window.Capacitor && /^https?:$/i.test(location.protocol) && (location.hostname === "rbse-audiobook-backend.onrender.com" || location.port === "8000")) ? "" : DEFAULT_API;
     const isAndroid = /android/i.test(navigator.userAgent || "") || !!window.Capacitor || location.hostname === "127.0.0.1" || location.hostname === "localhost";
     let PIN = sessionStorage.getItem("rbse_admin_pin") || "";
     let OPTS = { courses: [], subjects: [], ab_types: [], items: [] };
