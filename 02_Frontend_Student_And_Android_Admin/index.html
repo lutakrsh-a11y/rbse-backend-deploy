@@ -3,97 +3,202 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#060913" />
+  <meta name="theme-color" content="#050811" />
   <link rel="manifest" href="/manifest.json" />
   <title>RBSE Master Audiobooks</title>
   <style>
-    :root{--bg:#060913;--card:#111a2e;--card2:#182440;--border:rgba(148,163,184,.16);--text:#f8fafc;--muted:#94a3b8;--cyan:#38bdf8;--indigo:#818cf8;--gold:#f59e0b;--ok:#22c55e;--danger:#ef4444}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
-    body{background:radial-gradient(circle at top left,rgba(56,189,248,.10),transparent 38%),radial-gradient(circle at bottom right,rgba(129,140,248,.10),transparent 38%),var(--bg);color:var(--text);min-height:100vh;padding-bottom:145px}
+    :root{
+      --bg:#050811;--bg2:#0b1120;--surface:#0f172a;--surface2:#162038;--surface3:#1e2b4a;
+      --border:rgba(148,163,184,.14);--border-hi:rgba(56,189,248,.42);
+      --text:#f8fafc;--text2:#cbd5e1;--muted:#8899b5;
+      --cyan:#38bdf8;--indigo:#818cf8;--gold:#f59e0b;--emerald:#10b981;--rose:#f43f5e;
+      --radius:16px;--radius-sm:12px;--shadow:0 14px 40px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Inter","SF Pro Display","Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{background:radial-gradient(ellipse at 10% 0%,rgba(56,189,248,.13),transparent 42%),radial-gradient(ellipse at 90% 10%,rgba(129,140,248,.12),transparent 40%),radial-gradient(ellipse at 50% 100%,rgba(245,158,11,.08),transparent 45%),var(--bg);color:var(--text);min-height:100vh;padding-bottom:156px;line-height:1.4}
     .hidden{display:none!important}
-    .wrap{max-width:1100px;margin:0 auto;padding:16px}
-    .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:rgba(11,17,32,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
-    .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--cyan),var(--indigo));display:grid;place-items:center;font-size:14px;color:#060913;font-weight:900}
-    .badge{font-size:11px;padding:3px 10px;border-radius:999px;background:rgba(245,158,11,.15);color:#fde68a;border:1px solid rgba(245,158,11,.35)}
-    .btn{border:none;border-radius:11px;padding:10px 15px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
-    .btn-primary{background:linear-gradient(135deg,var(--indigo),var(--cyan));color:#fff;box-shadow:0 6px 20px rgba(56,189,248,.22)}
-    .btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
-    .login-box{max-width:420px;margin:64px auto;background:rgba(17,26,46,.92);border:1px solid var(--border);border-radius:22px;padding:30px;box-shadow:0 24px 60px rgba(0,0,0,.5);text-align:center}
-    .login-box h1{font-size:23px;font-weight:800;margin-bottom:6px}
-    .login-box p{color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.5}
-    .input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:#080d1a;color:var(--text);font-size:14px;margin-bottom:12px;outline:none;text-align:center;letter-spacing:.6px}
+    .wrap{max-width:1120px;margin:0 auto;padding:16px}
+    /* Header */
+    .topbar{position:sticky;top:0;z-index:30;background:rgba(5,8,17,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+    .topbar-inner{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),var(--indigo),var(--gold));display:grid;place-items:center;color:#050811;font-weight:900;font-size:16px;flex-shrink:0;box-shadow:0 6px 20px rgba(56,189,248,.28)}
+    .brand-title{font-weight:800;font-size:16px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-sub{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+    .badge{font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.14);color:#fde68a;border:1px solid rgba(245,158,11,.32);font-weight:700;white-space:nowrap}
+    .btn{border:none;border-radius:11px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+    .btn:active{transform:scale(.97)}
+    .btn-primary{background:linear-gradient(135deg,var(--indigo),var(--cyan));color:#fff;box-shadow:0 8px 22px rgba(56,189,248,.24)}
+    .btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border)}
+    .btn-danger{background:rgba(244,63,94,.14);color:#fda4af;border:1px solid rgba(244,63,94,.3)}
+    /* Login */
+    .login-wrap{min-height:80vh;display:grid;place-items:center;padding:20px}
+    .login-box{width:100%;max-width:420px;background:linear-gradient(180deg,rgba(22,32,56,.92),rgba(11,17,32,.95));border:1px solid var(--border);border-radius:24px;padding:32px 26px;box-shadow:var(--shadow);text-align:center}
+    .login-box h1{font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
+    .login-box p{color:var(--muted);font-size:13.5px;margin-bottom:22px;line-height:1.55}
+    .input{width:100%;padding:13px 15px;border-radius:13px;border:1px solid var(--border);background:#060a14;color:var(--text);font-size:15px;font-weight:600;margin-bottom:13px;outline:none;text-align:center;letter-spacing:1px;transition:.15s}
     .input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.16)}
-    .err{color:#fca5a5;font-size:13px;margin-top:10px}
-    .resume-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(129,140,248,.12));border:1px solid rgba(56,189,248,.32);border-radius:16px;margin-bottom:14px;cursor:pointer}
-    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-    .pill{padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--card);color:var(--muted);border:1px solid var(--border);cursor:pointer}
-    .pill.active{background:rgba(56,189,248,.18);color:var(--cyan);border-color:var(--cyan)}
-    .subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0 14px}
-    .subj-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.15s}
-    .subj-card.active{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(129,140,248,.14));border-color:var(--cyan)}
-    .subj-card strong{font-size:14px;display:block;margin-bottom:3px}
+    .err{color:#fda4af;font-size:13px;margin-top:12px;min-height:18px}
+    .trust-row{display:flex;justify-content:center;gap:12px;margin-top:18px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+    /* Smart Hero Cards */
+    .hero-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-bottom:14px}
+    @media(max-width:720px){.hero-grid{grid-template-columns:1fr}}
+    .hero-card{border-radius:18px;padding:16px 18px;border:1px solid var(--border);background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(129,140,248,.10),rgba(15,23,42,.92));display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;transition:.18s}
+    .hero-card:hover{border-color:var(--border-hi);transform:translateY(-1px)}
+    .hero-card.rec{background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(15,23,42,.92));border-color:rgba(245,158,11,.28)}
+    .eyebrow{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+    .hero-card.rec .eyebrow{color:var(--gold)}
+    .hero-title{font-size:14.5px;font-weight:700;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+    .hero-meta{font-size:11.5px;color:var(--muted)}
+    /* Navigation Pills */
+    .nav-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+    .nav-seg{display:inline-flex;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:4px;gap:4px;flex-wrap:wrap}
+    .seg-btn{border:none;background:transparent;color:var(--muted);padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s}
+    .seg-btn.active{background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(129,140,248,.2));color:var(--text)}
+    .pill{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface);color:var(--muted);border:1px solid var(--border);cursor:pointer;transition:.15s;white-space:nowrap}
+    .pill:hover{color:var(--text);border-color:rgba(148,163,184,.3)}
+    .pill.active{background:rgba(56,189,248,.16);color:var(--cyan);border-color:var(--cyan)}
+    .pill.gold.active{background:rgba(245,158,11,.16);color:#fde68a;border-color:var(--gold)}
+    .search-box{position:relative;margin:10px 0 12px}
+    .search-box input{width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;outline:none;transition:.15s}
+    .search-box input:focus{border-color:var(--cyan);background:var(--surface2)}
+    .search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+    /* Subject Cards */
+    .subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin:10px 0 16px}
+    .subj-card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:13px 14px;cursor:pointer;transition:.16s;position:relative;overflow:hidden}
+    .subj-card:hover{border-color:rgba(148,163,184,.32);transform:translateY(-1px)}
+    .subj-card.active{background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(129,140,248,.12));border-color:var(--cyan);box-shadow:0 8px 24px rgba(56,189,248,.12)}
+    .subj-icon{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+    .subj-card strong{font-size:15px;display:block;margin-bottom:2px}
     .subj-card span{font-size:11.5px;color:var(--muted)}
-    .search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;margin:8px 0 12px;outline:none}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:10px}
-    .item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
-    .item:hover,.item.playing{border-color:var(--cyan);background:var(--card2)}
-    .item-title{font-size:13.5px;font-weight:600;word-break:break-word;line-height:1.35}
-    .item-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
-    .player{position:fixed;bottom:0;left:0;right:0;background:rgba(10,15,28,.97);backdrop-filter:blur(18px);border-top:1px solid var(--border);padding:10px 16px;z-index:30}
-    .player-inner{max-width:1100px;margin:0 auto}
+    /* Chapter Cluster Cards ("Chapter 1 ke andar bahut saare ways") */
+    .sec-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;gap:10px;flex-wrap:wrap}
+    .sec-head h2{font-size:16px;font-weight:800;letter-spacing:-.2px}
+    .sec-head span{font-size:12px;color:var(--muted)}
+    .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+    .ch-card{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:15px;cursor:pointer;transition:.18s;display:flex;flex-direction:column;gap:10px}
+    .ch-card:hover{border-color:var(--border-hi);transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.32)}
+    .ch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    .ch-num{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;background:rgba(56,189,248,.16);color:var(--cyan);white-space:nowrap;flex-shrink:0}
+    .ch-num.mega{background:rgba(245,158,11,.18);color:#fde68a}
+    .ch-num.viva{background:rgba(16,185,129,.18);color:#6ee7b7}
+    .ch-title{font-size:14.5px;font-weight:700;line-height:1.35;color:var(--text)}
+    .ch-chips{display:flex;flex-wrap:wrap;gap:5px}
+    .chip{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--text2);border:1px solid var(--border)}
+    .chip.long{background:rgba(56,189,248,.12);color:#7dd3fc;border-color:rgba(56,189,248,.25)}
+    .chip.short{background:rgba(16,185,129,.12);color:#6ee7b7;border-color:rgba(16,185,129,.25)}
+    .chip.topic{background:rgba(129,140,248,.14);color:#c7d2fe;border-color:rgba(129,140,248,.28)}
+    .chip.ultra{background:rgba(245,158,11,.14);color:#fde68a;border-color:rgba(245,158,11,.28)}
+    .chip.viva{background:rgba(244,63,94,.12);color:#fda4af;border-color:rgba(244,63,94,.25)}
+    .prog-track{height:4px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+    .prog-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--emerald));border-radius:99px}
+    /* Chapter Detail Hub */
+    .hub-head{background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(129,140,248,.12),rgba(15,23,42,.95));border:1px solid var(--border-hi);border-radius:18px;padding:18px;margin-bottom:14px}
+    .hub-head h2{font-size:19px;font-weight:800;margin:6px 0 4px}
+    .group-label{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin:14px 0 8px}
+    .item-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:9px}
+    .item{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:.15s}
+    .item:hover,.item.playing{border-color:var(--cyan);background:var(--surface2)}
+    .item-title{font-size:13px;font-weight:600;word-break:break-word;line-height:1.35}
+    .item-meta{font-size:11px;color:var(--muted);margin-top:3px}
+    /* Bottom Studio Player */
+    .player{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(7,11,22,.96);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1px solid rgba(56,189,248,.24);padding:10px 16px 12px;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+    .player-inner{max-width:1120px;margin:0 auto}
     .p-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
     .p-title{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .p-sub{font-size:11.5px;color:var(--muted)}
-    .seek-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-bottom:8px}
-    .seek-row input[type=range]{flex:1;accent-color:var(--cyan);cursor:pointer}
+    .p-sub{font-size:11px;color:var(--muted)}
+    .seek-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-bottom:7px;font-variant-numeric:tabular-nums}
+    .seek-row input[type=range]{flex:1;accent-color:var(--cyan);cursor:pointer;height:4px}
     .p-ctrls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
     .ctrl-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .mini{padding:6px 10px;border-radius:9px;font-size:11.5px;font-weight:700;background:var(--card2);color:var(--text);border:1px solid var(--border);cursor:pointer}
-    .mini.on{background:rgba(34,197,94,.18);border-color:var(--ok);color:#86efac}
-    .modal{position:fixed;inset:0;background:rgba(0,0,0,.84);z-index:50;display:flex;flex-direction:column;padding:14px}
-    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--card);border-radius:12px 12px 0 0;border:1px solid var(--border)}
+    .mini{padding:6px 10px;border-radius:9px;font-size:11.5px;font-weight:700;background:var(--surface2);color:var(--text);border:1px solid var(--border);cursor:pointer;transition:.14s}
+    .mini:hover{border-color:rgba(148,163,184,.38)}
+    .mini.on{background:rgba(16,185,129,.18);border-color:var(--emerald);color:#6ee7b7}
+    .mini.play-main{background:linear-gradient(135deg,var(--indigo),var(--cyan));border:none;color:#fff;padding:7px 14px}
+    /* Progress Stats View */
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+    .stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:15px;padding:16px;text-align:center}
+    .stat-card strong{font-size:26px;font-weight:900;display:block;background:linear-gradient(135deg,var(--cyan),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .stat-card span{font-size:11.5px;color:var(--muted);font-weight:600}
+    /* Doc Modal */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.86);z-index:60;display:flex;flex-direction:column;padding:12px}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface2);border-radius:12px 12px 0 0;border:1px solid var(--border);gap:10px}
     .modal iframe{flex:1;width:100%;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;background:#fff}
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand"><div class="logo">R</div><span>RBSE Audiobooks</span><span id="bundleBadge" class="badge hidden"></span></div>
-    <button id="logoutBtn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
-  </div>
-
-  <div id="loginView" class="wrap">
-    <div class="login-box">
-      <div class="logo" style="width:52px;height:52px;font-size:24px;margin:0 auto 14px;border-radius:15px">R</div>
-      <h1>Activate Your Course</h1>
-      <p>Enter your 1-Device License Key to unlock your audiobooks, study notes &amp; offline-ready clarity player.</p>
-      <input id="keyInput" class="input" placeholder="RBSE-XXXX-XXXX-XXXX" autocomplete="off" />
-      <button class="btn btn-primary" style="width:100%;padding:13px" onclick="doLogin()">Unlock &amp; Start Learning</button>
-      <div id="loginErr" class="err"></div>
-    </div>
-  </div>
-
-  <div id="appView" class="wrap hidden">
-    <div id="resumeBanner" class="resume-card hidden" onclick="resumeLast()">
-      <div style="min-width:0">
-        <div style="font-size:11px;color:var(--cyan);font-weight:800;text-transform:uppercase">Continue Listening</div>
-        <div id="resumeTitle" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">R</div>
+        <div style="min-width:0">
+          <div class="brand-title">RBSE Master Audiobooks</div>
+          <div class="brand-sub"><span>Smart Chapter Studio</span><span id="bundleBadge" class="badge hidden"></span></div>
+        </div>
       </div>
-      <button class="btn btn-primary" style="padding:8px 14px">Resume</button>
+      <button id="logoutBtn" class="btn btn-danger hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main id="loginView" class="login-wrap">
+    <div class="login-box">
+      <div class="logo" style="width:56px;height:56px;font-size:26px;margin:0 auto 16px;border-radius:16px">R</div>
+      <h1>Activate Your Course</h1>
+      <p>Enter your 1-Device License Key to unlock smart chapter-wise audiobooks, revision drills &amp; study notes.</p>
+      <input id="keyInput" class="input" placeholder="RBSE-XXXX-XXXX-XXXX" autocomplete="off" />
+      <button class="btn btn-primary" style="width:100%;padding:13px;font-size:14.5px" onclick="doLogin()">Unlock &amp; Start Learning</button>
+      <div id="loginErr" class="err"></div>
+      <div class="trust-row">
+        <span>Background Audio</span><span>&bull;</span>
+        <span>Clarity Enhance</span><span>&bull;</span>
+        <span>1-Device Secure</span>
+      </div>
+    </div>
+  </main>
+
+  <main id="appView" class="wrap hidden">
+    <div id="heroGrid" class="hero-grid hidden">
+      <div id="resumeBanner" class="hero-card hidden" onclick="resumeLast()">
+        <div style="min-width:0">
+          <div class="eyebrow">Continue Listening</div>
+          <div id="resumeTitle" class="hero-title"></div>
+          <div id="resumeMeta" class="hero-meta"></div>
+        </div>
+        <button class="btn btn-primary" style="padding:8px 14px;flex-shrink:0">Resume</button>
+      </div>
+      <div id="recBanner" class="hero-card rec hidden" onclick="playRecommended()">
+        <div style="min-width:0">
+          <div class="eyebrow">Smart Next Up</div>
+          <div id="recTitle" class="hero-title"></div>
+          <div id="recMeta" class="hero-meta"></div>
+        </div>
+        <button class="btn btn-ghost" style="padding:8px 12px;flex-shrink:0;border-color:rgba(245,158,11,.35);color:#fde68a">Start</button>
+      </div>
     </div>
 
-    <div class="tabs">
-      <button id="modeAudio" class="pill active" onclick="setMode('audio')">Audiobooks</button>
-      <button id="modeFav" class="pill" onclick="setMode('fav')">Favorites</button>
-      <button id="modeNotes" class="pill" onclick="setMode('notes')">Notes &amp; Cheat Cards</button>
+    <div class="nav-row" style="justify-content:space-between">
+      <div class="nav-seg">
+        <button id="modeAudio" class="seg-btn active" onclick="setMode('audio')">Chapters</button>
+        <button id="modeFav" class="seg-btn" onclick="setMode('fav')">Favorites</button>
+        <button id="modeNotes" class="seg-btn" onclick="setMode('notes')">Notes</button>
+        <button id="modeStats" class="seg-btn" onclick="setMode('stats')">My Progress</button>
+      </div>
+      <div id="viewToggle" class="nav-seg">
+        <button id="grpOnBtn" class="seg-btn active" onclick="setSmartGroup(true)">Smart Grouped</button>
+        <button id="grpOffBtn" class="seg-btn" onclick="setSmartGroup(false)">By Format</button>
+      </div>
     </div>
 
-    <input id="searchInput" class="search" placeholder="Search any chapter, subject, topic..." oninput="renderList()" />
-    <div id="courseTabs" class="tabs"></div>
+    <div class="search-box">
+      <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="searchInput" placeholder="Search chapter, topic, viva, formula..." oninput="renderMain()" />
+    </div>
+
+    <div id="courseTabs" class="nav-row"></div>
     <div id="subjectCards" class="subj-grid"></div>
-    <div id="typeTabs" class="tabs"></div>
-    <div id="listGrid" class="grid"></div>
-  </div>
+    <div id="typeTabs" class="nav-row"></div>
+    <div id="contentArea"></div>
+  </main>
 
   <div id="playerBar" class="player hidden">
     <div class="player-inner">
@@ -103,9 +208,9 @@
           <div id="pSub" class="p-sub">Ready</div>
         </div>
         <div class="ctrl-grp">
-          <button class="mini" onclick="playAdj(-1)">Prev</button>
-          <button class="mini" style="background:linear-gradient(135deg,var(--indigo),var(--cyan));border:none" onclick="togglePlay()" id="playBtn">Play</button>
-          <button class="mini" onclick="playAdj(1)">Next</button>
+          <button class="mini" onclick="playAdj(-1)" title="Previous">&laquo;</button>
+          <button class="mini play-main" onclick="togglePlay()" id="playBtn">Play</button>
+          <button class="mini" onclick="playAdj(1)" title="Next">&raquo;</button>
         </div>
       </div>
       <div class="seek-row">
@@ -120,7 +225,7 @@
           <button class="mini" id="speedBtn" onclick="cycleSpeed()">1x</button>
         </div>
         <div class="ctrl-grp">
-          <button class="mini on" id="autoBtn" onclick="toggleAutoNext()">Auto-Next: ON</button>
+          <button class="mini on" id="autoBtn" onclick="toggleAutoNext()">Auto-Next</button>
           <button class="mini" id="enhBtn" onclick="toggleEnhance()">Enhance: OFF</button>
           <button class="mini" id="sleepBtn" onclick="cycleSleep()">Sleep: Off</button>
         </div>
@@ -130,7 +235,7 @@
 
   <div id="docModal" class="modal hidden">
     <div class="modal-head">
-      <strong id="docTitle">Document</strong>
+      <strong id="docTitle" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Document</strong>
       <button class="btn btn-danger" onclick="closeDoc()">Close</button>
     </div>
     <iframe id="docFrame" sandbox="allow-same-origin"></iframe>
@@ -141,6 +246,17 @@
   <script>
     const DEFAULT_API = "https://rbse-audiobook-backend.onrender.com";
     let API_BASE = (!window.Capacitor && /^https?:$/i.test(location.protocol) && (location.hostname === "rbse-audiobook-backend.onrender.com" || location.port === "8000")) ? "" : DEFAULT_API;
+
+    const TYPE_META = {
+      "01_Long_Deep_Dive": { label: "Long Deep Dive", short: "Long", cls: "long", order: 1 },
+      "04_Ultra_Long_2_3hr": { label: "Ultra Long (2-3 Hr)", short: "Ultra 2-3h", cls: "ultra", order: 2 },
+      "02_Short_Revision": { label: "Short Revision", short: "Short Rev", cls: "short", order: 3 },
+      "03_Topic_Wise": { label: "Topic-Wise Breakdowns", short: "Topic-Wise", cls: "topic", order: 4 },
+      "05_Practical_Viva_2026": { label: "Practical Viva 2026", short: "Viva", cls: "viva", order: 5 },
+      "06_Subject_Mega_Audiobook": { label: "Subject Mega Audiobooks", short: "Mega", cls: "ultra", order: 6 },
+      "07_Master_Definitions_And_Demos": { label: "Master Definitions & Demos", short: "Defs/Demo", cls: "topic", order: 7 }
+    };
+    const STOP_WORDS = new Set(["the","and","of","in","to","for","with","on","at","from","by","a","an","mp3","long","short","deep","dive","revision","mega","tracka","trackb","audiobook","chapter","ch","part","rbse","class","12","09","9","watch","ready","final","master","new","v2","full","complete","topic","wise","ultra"]);
 
     function getDeviceId() {
       let id = localStorage.getItem("rbse_device_id");
@@ -153,15 +269,131 @@
 
     let TOKEN = localStorage.getItem("rbse_token") || "";
     let CATALOG = { audiobooks: {}, notes: {}, bundle_name: "" };
-    let MODE = "audio", selCourse = "", selSubj = "", selType = "", selNoteCat = "";
-    let curItem = null, curList = [], ENHANCED = false, AUTO_NEXT = true;
+    let MODE = "audio", SMART_GROUP = true, selCourse = "", selSubj = "", selType = "", selNoteCat = "", activeClusterKey = null;
+    let curItem = null, curList = [], recItem = null, ENHANCED = false, AUTO_NEXT = true;
     let speeds = [0.75, 1, 1.25, 1.5, 2], speedIdx = 1;
     let sleepMins = [0, 15, 30, 45, 60], sleepIdx = 0, sleepTimer = null;
     let favs = new Set(JSON.parse(localStorage.getItem("rbse_favs") || "[]"));
+    let progMap = JSON.parse(localStorage.getItem("rbse_prog_map") || "{}");
     let audioCtx = null, filterNode = null, mediaSrc = null;
     const audio = document.getElementById("audioEl");
 
     function fmt(s) { if (!isFinite(s) || s < 0) return "0:00"; const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ":" + (r < 10 ? "0" : "") + r; }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function cleanName(name) {
+      return String(name || "").replace(/\.mp3$/i, "").replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    }
+    function tokenize(name) {
+      return cleanName(name).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOP_WORDS.has(w) && !/^\d+$/.test(w));
+    }
+    function jaccard(a, b) {
+      if (!a.length || !b.length) return 0;
+      const sa = new Set(a), sb = new Set(b);
+      let inter = 0; sa.forEach(x => { if (sb.has(x)) inter++; });
+      return inter / (sa.size + sb.size - inter);
+    }
+
+    // Lightweight ML-style Chapter Clustering: groups Chapter 1 Long + Short + Topic-Wise + Viva + Ultra Long together
+    function extractChapterMeta(it) {
+      const raw = (it.name || "").replace(/\.mp3$/i, "");
+      const low = raw.toLowerCase();
+      if (it.ab_type === "06_Subject_Mega_Audiobook" || low.includes("mega")) {
+        return { key: "MEGA::" + (it.subject || "All"), badge: "MEGA", badgeCls: "mega", num: 900, title: cleanName(raw) };
+      }
+      if (it.ab_type === "05_Practical_Viva_2026" || low.includes("viva")) {
+        const pm = low.match(/(?:p|exp|viva)[\s_-]*0?(\d{1,2})\b/);
+        const n = pm ? parseInt(pm[1], 10) : 99;
+        return { key: "VIVA::" + n, badge: pm ? `VIVA ${String(n).padStart(2,"0")}` : "VIVA", badgeCls: "viva", num: 800 + n, title: cleanName(raw) };
+      }
+      let m = low.match(/(?:ch(?:apter)?)[\s_-]*0?(\d{1,2})\b/) || low.match(/sst[\s_-]*(\d{1,2})\b/) || low.match(/^0?(\d{1,2})[\s_-]+/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n >= 1 && n <= 40) {
+          const pretty = cleanName(raw).replace(/^\d{1,2}\s+/, "").replace(/\b(phy|chem|bio|math|eng|hin|hindi|english|physics|chemistry|biology|mathematics|science|sanskrit)\b/ig, "").replace(/\bch\s*\d+\b/ig, "").replace(/\b(long|short|revision|deep dive|ultra|tracka|trackb|final|master|new|v2)\b/ig, "").replace(/\s+/g, " ").trim();
+          return { key: "CH::" + n, badge: `CH ${String(n).padStart(2, "0")}`, badgeCls: "", num: n, title: pretty || cleanName(raw) };
+        }
+      }
+      return { key: "TOPIC::" + tokenize(raw).slice(0, 3).join("-"), badge: "MODULE", badgeCls: "", num: 500, title: cleanName(raw) };
+    }
+
+    function clusterChapters(items) {
+      const clusters = [];
+      const byKey = new Map();
+      for (const it of items) {
+        const meta = extractChapterMeta(it);
+        const toks = tokenize(it.name);
+        let target = byKey.get(meta.key);
+        // Secondary token-similarity merge for unnumbered topics
+        if (!target && meta.key.startsWith("TOPIC::") && toks.length >= 2) {
+          let best = null, bestScore = 0;
+          for (const c of clusters) {
+            if (c.num >= 800) continue;
+            const sc = jaccard(toks, c.tokens);
+            if (sc >= 0.55 && sc > bestScore) { best = c; bestScore = sc; }
+          }
+          target = best;
+        }
+        if (!target) {
+          target = { key: meta.key, badge: meta.badge, badgeCls: meta.badgeCls, num: meta.num, title: meta.title, items: [], tokens: toks, totalMb: 0 };
+          clusters.push(target);
+          byKey.set(meta.key, target);
+        }
+        target.items.push(it);
+        target.totalMb += (it.size_mb || 0);
+        if (meta.title.length > target.title.length && meta.title.length <= 54) target.title = meta.title;
+      }
+      clusters.forEach(c => {
+        c.items.sort((a, b) => ((TYPE_META[a.ab_type]?.order || 9) - (TYPE_META[b.ab_type]?.order || 9)) || a.name.localeCompare(b.name));
+        c.types = [...new Set(c.items.map(x => x.ab_type))];
+        const bestProg = c.items.reduce((mx, x) => {
+          const p = progMap[x.id];
+          return (p && p.dur > 0) ? Math.max(mx, Math.min(100, (p.pos / p.dur) * 100)) : mx;
+        }, 0);
+        c.progress = Math.round(bestProg);
+      });
+      clusters.sort((a, b) => (a.num - b.num) || a.title.localeCompare(b.title));
+      return clusters;
+    }
+
+    function findRelatedNotes(cluster) {
+      const allNotes = Object.values(CATALOG.notes || {}).flat();
+      if (!allNotes.length) return [];
+      const scored = allNotes.map(n => ({ n, s: jaccard(cluster.tokens, tokenize(n.name)) })).filter(x => x.s >= 0.28).sort((a, b) => b.s - a.s);
+      return scored.slice(0, 6).map(x => x.n);
+    }
+
+    function computeRecommendation() {
+      const last = JSON.parse(localStorage.getItem("rbse_last_item") || "null");
+      const all = [];
+      for (const c of Object.values(CATALOG.audiobooks || {}))
+        for (const s of Object.values(c))
+          for (const l of Object.values(s))
+            all.push(...l);
+      if (!all.length) return null;
+      if (last) {
+        const sameSubjUnplayed = all.find(x => x.subject === last.subject && x.id !== last.id && !progMap[x.id]);
+        if (sameSubjUnplayed) return sameSubjUnplayed;
+      }
+      return all.find(x => !progMap[x.id]) || all[0];
+    }
+
+    function updateHero() {
+      const last = JSON.parse(localStorage.getItem("rbse_last_item") || "null");
+      recItem = computeRecommendation();
+      const hg = document.getElementById("heroGrid"), rb = document.getElementById("resumeBanner"), recB = document.getElementById("recBanner");
+      if (last) {
+        const p = progMap[last.id];
+        document.getElementById("resumeTitle").textContent = cleanName(last.name);
+        document.getElementById("resumeMeta").textContent = `${last.subject || "Course"}${p && p.pos > 5 ? " • Resume at " + fmt(p.pos) : ""}`;
+        rb.classList.remove("hidden");
+      } else rb.classList.add("hidden");
+      if (recItem) {
+        document.getElementById("recTitle").textContent = cleanName(recItem.name);
+        document.getElementById("recMeta").textContent = `${recItem.subject || "Course"} • ${TYPE_META[recItem.ab_type]?.short || "Audio"} • ${recItem.size_mb} MB`;
+        recB.classList.remove("hidden");
+      } else recB.classList.add("hidden");
+      hg.classList.toggle("hidden", !last && !recItem);
+    }
 
     async function doLogin() {
       const key = document.getElementById("keyInput").value.trim().toUpperCase();
@@ -192,38 +424,42 @@
     }
 
     async function loadCatalog() {
-      const res = await fetch(API_BASE + "/api/catalog?token=" + encodeURIComponent(TOKEN));
-      if (!res.ok) { logout(); return; }
-      CATALOG = await res.json();
-      document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
-      document.getElementById("logoutBtn").classList.remove("hidden");
-      const bb = document.getElementById("bundleBadge");
-      bb.textContent = CATALOG.bundle_name || CATALOG.course_scope || "Active";
-      bb.classList.remove("hidden");
-      const savedLast = JSON.parse(localStorage.getItem("rbse_last_item") || "null");
-      if (savedLast) {
-        document.getElementById("resumeTitle").textContent = savedLast.name.replace(/\.mp3$/i, "");
-        document.getElementById("resumeBanner").classList.remove("hidden");
+      try {
+        const res = await fetch(API_BASE + "/api/catalog?token=" + encodeURIComponent(TOKEN));
+        if (!res.ok) { logout(); return; }
+        CATALOG = await res.json();
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+        const bb = document.getElementById("bundleBadge");
+        bb.textContent = CATALOG.bundle_name || CATALOG.course_scope || "Active";
+        bb.classList.remove("hidden");
+        updateHero();
+        renderTabs();
+      } catch (e) {
+        document.getElementById("loginErr").textContent = "Server unreachable. Please try again.";
       }
+    }
+
+    function resumeLast() { const last = JSON.parse(localStorage.getItem("rbse_last_item") || "null"); if (last) playItem(last); }
+    function playRecommended() { if (recItem) playItem(recItem); }
+    function setMode(m) {
+      MODE = m; activeClusterKey = null;
+      ["audio","fav","notes","stats"].forEach(x => document.getElementById("mode" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", m === x));
+      document.getElementById("viewToggle").classList.toggle("hidden", m !== "audio");
       renderTabs();
     }
-
-    function resumeLast() {
-      const savedLast = JSON.parse(localStorage.getItem("rbse_last_item") || "null");
-      if (savedLast) playItem(savedLast);
-    }
-
-    function setMode(m) {
-      MODE = m;
-      ["audio", "fav", "notes"].forEach(x => document.getElementById("mode" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", m === x));
+    function setSmartGroup(flag) {
+      SMART_GROUP = flag; activeClusterKey = null;
+      document.getElementById("grpOnBtn").classList.toggle("active", flag);
+      document.getElementById("grpOffBtn").classList.toggle("active", !flag);
       renderTabs();
     }
 
     function renderTabs() {
       const cEl = document.getElementById("courseTabs"), sEl = document.getElementById("subjectCards"), tEl = document.getElementById("typeTabs");
       cEl.innerHTML = ""; sEl.innerHTML = ""; tEl.innerHTML = "";
-      if (MODE === "fav") { renderList(); return; }
+      if (MODE === "fav" || MODE === "stats") { renderMain(); return; }
       if (MODE === "notes") {
         const cats = Object.keys(CATALOG.notes || {});
         if (!cats.includes(selNoteCat)) selNoteCat = cats[0] || "";
@@ -231,71 +467,172 @@
           const b = document.createElement("button"); b.className = "pill" + (c === selNoteCat ? " active" : "");
           b.textContent = c.replace(/_/g, " "); b.onclick = () => { selNoteCat = c; renderTabs(); }; cEl.appendChild(b);
         });
-        renderList(); return;
+        renderMain(); return;
       }
       const courses = Object.keys(CATALOG.audiobooks || {});
       if (!courses.includes(selCourse)) selCourse = courses[0] || "";
       courses.forEach(c => {
-        const b = document.createElement("button"); b.className = "pill" + (c === selCourse ? " active" : "");
-        b.textContent = c.replace(/_/g, " "); b.onclick = () => { selCourse = c; selSubj = ""; selType = ""; renderTabs(); }; cEl.appendChild(b);
+        const b = document.createElement("button"); b.className = "pill gold" + (c === selCourse ? " active" : "");
+        b.textContent = c.replace(/_/g, " "); b.onclick = () => { selCourse = c; selSubj = ""; selType = ""; activeClusterKey = null; renderTabs(); }; cEl.appendChild(b);
       });
-      const subjObj = (CATALOG.audiobooks[selCourse]) || {};
-      const subjs = Object.keys(subjObj);
+      const subjObj = CATALOG.audiobooks[selCourse] || {};
+      const subjs = Object.keys(subjObj).sort();
       if (!subjs.includes(selSubj)) selSubj = subjs[0] || "";
       subjs.forEach(s => {
         const allInSubj = Object.values(subjObj[s] || {}).flat();
+        const chCount = clusterChapters(allInSubj).length;
         const mb = allInSubj.reduce((a, x) => a + (x.size_mb || 0), 0);
         const card = document.createElement("div"); card.className = "subj-card" + (s === selSubj ? " active" : "");
-        card.innerHTML = `<strong>${s}</strong><span>${allInSubj.length} Chapters &bull; ${mb.toFixed(0)} MB</span>`;
-        card.onclick = () => { selSubj = s; selType = ""; renderTabs(); }; sEl.appendChild(card);
+        card.innerHTML = `<div class="subj-icon">${esc(selCourse.replace("_RBSE","").replace(/_/g," "))}</div><strong>${esc(s)}</strong><span>${chCount} Chapters &bull; ${allInSubj.length} Audios &bull; ${mb >= 1024 ? (mb/1024).toFixed(1)+" GB" : mb.toFixed(0)+" MB"}</span>`;
+        card.onclick = () => { selSubj = s; selType = ""; activeClusterKey = null; renderTabs(); }; sEl.appendChild(card);
       });
-      const types = Object.keys(subjObj[selSubj] || {});
-      if (!types.includes(selType)) selType = types[0] || "";
-      types.forEach(t => {
-        const b = document.createElement("button"); b.className = "pill" + (t === selType ? " active" : "");
-        b.textContent = t.replace(/^\d+_/, "").replace(/_/g, " "); b.onclick = () => { selType = t; renderTabs(); }; tEl.appendChild(b);
-      });
-      renderList();
+      if (!SMART_GROUP) {
+        const types = Object.keys(subjObj[selSubj] || {}).sort((a, b) => (TYPE_META[a]?.order || 9) - (TYPE_META[b]?.order || 9));
+        if (!types.includes(selType)) selType = types[0] || "";
+        types.forEach(t => {
+          const b = document.createElement("button"); b.className = "pill" + (t === selType ? " active" : "");
+          b.textContent = TYPE_META[t]?.label || t.replace(/^\d+_/,"").replace(/_/g," ");
+          b.onclick = () => { selType = t; renderMain(); }; tEl.appendChild(b);
+        });
+      }
+      renderMain();
     }
 
     function toggleFav(ev, id) {
       ev.stopPropagation();
       if (favs.has(id)) favs.delete(id); else favs.add(id);
       localStorage.setItem("rbse_favs", JSON.stringify([...favs]));
-      renderList();
+      renderMain();
     }
 
-    function renderList() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase();
-      const grid = document.getElementById("listGrid"); grid.innerHTML = "";
-      if (MODE === "notes") {
-        const items = (CATALOG.notes[selNoteCat] || []).filter(x => !q || x.name.toLowerCase().includes(q));
-        items.forEach(it => {
-          const d = document.createElement("div"); d.className = "item";
-          d.innerHTML = `<div><div class="item-title">${it.name}</div><div class="item-meta">${it.size_mb} MB &bull; ${it.ext.toUpperCase()}</div></div><button class="mini">Read</button>`;
-          d.onclick = () => openDoc(it); grid.appendChild(d);
-        });
-        if (!items.length) grid.innerHTML = "<p style='color:var(--muted)'>No notes found.</p>";
+    function renderAudioRow(it) {
+      const playing = curItem && curItem.id === it.id;
+      const star = favs.has(it.id) ? "&#9733;" : "&#9734;";
+      const p = progMap[it.id];
+      const pct = (p && p.dur > 0) ? Math.round(Math.min(100, (p.pos / p.dur) * 100)) : 0;
+      const tm = TYPE_META[it.ab_type] || { short: "Audio", cls: "" };
+      return `<div class="item ${playing ? 'playing' : ''}" onclick='playById("${it.id}")'>
+        <div style="min-width:0;flex:1">
+          <div class="item-title">${esc(cleanName(it.name))}</div>
+          <div class="item-meta"><span class="chip ${tm.cls}" style="margin-right:5px">${esc(tm.short)}</span>${esc(it.size_mb)} MB${pct > 0 ? " &bull; " + pct + "% done" : ""}</div>
+          ${pct > 0 ? `<div class="prog-track" style="margin-top:6px"><div class="prog-fill" style="width:${pct}%"></div></div>` : ""}
+        </div>
+        <div class="ctrl-grp">
+          <button class="mini" onclick="toggleFav(event,'${it.id}')">${star}</button>
+          <button class="mini play-main" style="padding:5px 10px">${playing && !audio.paused ? "Pause" : "Play"}</button>
+        </div>
+      </div>`;
+    }
+
+    const ALL_ITEMS_MAP = () => {
+      const mp = new Map();
+      for (const c of Object.values(CATALOG.audiobooks || {}))
+        for (const s of Object.values(c))
+          for (const l of Object.values(s))
+            for (const x of l) mp.set(x.id, x);
+      return mp;
+    };
+    function playById(id) { const it = ALL_ITEMS_MAP().get(id); if (it) playItem(it); }
+    function openCluster(key) { activeClusterKey = key; renderMain(); window.scrollTo({ top: 180, behavior: "smooth" }); }
+    function closeCluster() { activeClusterKey = null; renderMain(); }
+
+    function renderMain() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const area = document.getElementById("contentArea");
+
+      if (MODE === "stats") {
+        const all = [...ALL_ITEMS_MAP().values()];
+        const started = all.filter(x => progMap[x.id] && progMap[x.id].pos > 5);
+        const done = all.filter(x => progMap[x.id] && progMap[x.id].dur > 0 && progMap[x.id].pos / progMap[x.id].dur >= 0.85);
+        const mins = Math.round(Object.values(progMap).reduce((a, b) => a + (b.pos || 0), 0) / 60);
+        area.innerHTML = `<div class="sec-head"><h2>Your Study Analytics</h2><span>Synced on this device</span></div>
+          <div class="stat-grid">
+            <div class="stat-card"><strong>${all.length}</strong><span>Total Audiobooks</span></div>
+            <div class="stat-card"><strong>${started.length}</strong><span>Chapters Started</span></div>
+            <div class="stat-card"><strong>${done.length}</strong><span>Completed (85%+)</span></div>
+            <div class="stat-card"><strong>${mins}m</strong><span>Minutes Listened</span></div>
+          </div>`;
         return;
       }
-      let items = [];
-      if (MODE === "fav" || q) {
-        for (const c of Object.values(CATALOG.audiobooks || {}))
-          for (const s of Object.values(c))
-            for (const l of Object.values(s))
-              items.push(...l.filter(x => (MODE !== "fav" || favs.has(x.id)) && (!q || x.name.toLowerCase().includes(q))));
-      } else {
-        items = (((CATALOG.audiobooks[selCourse] || {})[selSubj] || {})[selType]) || [];
+
+      if (MODE === "notes") {
+        const notes = (CATALOG.notes[selNoteCat] || []).filter(x => !q || x.name.toLowerCase().includes(q));
+        area.innerHTML = `<div class="sec-head"><h2>${esc(selNoteCat.replace(/_/g," "))}</h2><span>${notes.length} Documents</span></div>
+          <div class="item-list">${notes.map(it => `<div class="item" onclick='openDocById("${it.id}")'>
+            <div style="min-width:0"><div class="item-title">${esc(it.name)}</div><div class="item-meta">${it.size_mb} MB &bull; ${esc(it.ext.toUpperCase())}</div></div>
+            <button class="mini">Read</button></div>`).join("") || "<p style='color:var(--muted)'>No notes found.</p>"}</div>`;
+        return;
       }
-      curList = items;
-      items.forEach(it => {
-        const d = document.createElement("div"); d.className = "item" + (curItem && curItem.id === it.id ? " playing" : "");
-        const star = favs.has(it.id) ? "&#9733;" : "&#9734;";
-        d.innerHTML = `<div style="min-width:0"><div class="item-title">${it.name.replace(/\.mp3$/i,"")}</div><div class="item-meta">${it.subject || ""} &bull; ${it.size_mb} MB</div></div><div class="ctrl-grp"><button class="mini" onclick="toggleFav(event,'${it.id}')">${star}</button><button class="mini">Play</button></div>`;
-        d.onclick = () => playItem(it); grid.appendChild(d);
-      });
-      if (!items.length) grid.innerHTML = "<p style='color:var(--muted)'>No audiobooks found.</p>";
+
+      if (MODE === "fav" || q) {
+        const matches = [...ALL_ITEMS_MAP().values()].filter(x => (MODE !== "fav" || favs.has(x.id)) && (!q || x.name.toLowerCase().includes(q) || (x.subject || "").toLowerCase().includes(q)));
+        curList = matches;
+        area.innerHTML = `<div class="sec-head"><h2>${MODE === "fav" ? "Your Favorites" : "Search Results"}</h2><span>${matches.length} Audios</span></div>
+          <div class="item-list">${matches.slice(0, 120).map(renderAudioRow).join("") || "<p style='color:var(--muted)'>No matching audiobooks.</p>"}</div>`;
+        return;
+      }
+
+      const subjObj = (CATALOG.audiobooks[selCourse] || {})[selSubj] || {};
+      if (!SMART_GROUP) {
+        const items = subjObj[selType] || [];
+        curList = items;
+        area.innerHTML = `<div class="sec-head"><h2>${esc(selSubj)} &mdash; ${esc(TYPE_META[selType]?.label || selType)}</h2><span>${items.length} Tracks</span></div>
+          <div class="item-list">${items.map(renderAudioRow).join("") || "<p style='color:var(--muted)'>No tracks.</p>"}</div>`;
+        return;
+      }
+
+      // SMART CHAPTER GROUPED VIEW
+      const allInSubj = Object.values(subjObj).flat();
+      const clusters = clusterChapters(allInSubj);
+
+      if (activeClusterKey) {
+        const cl = clusters.find(c => c.key === activeClusterKey);
+        if (cl) {
+          curList = cl.items;
+          const byType = {};
+          cl.items.forEach(it => (byType[it.ab_type] ||= []).push(it));
+          const relNotes = findRelatedNotes(cl);
+          const groupsHtml = Object.keys(byType).sort((a, b) => (TYPE_META[a]?.order || 9) - (TYPE_META[b]?.order || 9)).map(t => `
+            <div class="group-label">${esc(TYPE_META[t]?.label || t.replace(/^\d+_/,"").replace(/_/g," "))} (${byType[t].length})</div>
+            <div class="item-list">${byType[t].map(renderAudioRow).join("")}</div>`).join("");
+          const notesHtml = relNotes.length ? `<div class="group-label">Related Notes &amp; Cheat Cards (${relNotes.length})</div>
+            <div class="item-list">${relNotes.map(n => `<div class="item" onclick='openDocById("${n.id}")'><div><div class="item-title">${esc(n.name)}</div><div class="item-meta">${n.size_mb} MB &bull; ${esc(n.ext.toUpperCase())}</div></div><button class="mini">Read</button></div>`).join("")}</div>` : "";
+          area.innerHTML = `<button class="btn btn-ghost" style="margin-bottom:10px" onclick="closeCluster()">&larr; Back to ${esc(selSubj)} Chapters</button>
+            <div class="hub-head">
+              <span class="ch-num ${cl.badgeCls}">${esc(cl.badge)}</span>
+              <h2>${esc(cl.title)}</h2>
+              <div class="hero-meta">${cl.items.length} study ways available &bull; ${cl.types.length} formats &bull; ${cl.totalMb.toFixed(1)} MB total</div>
+            </div>${groupsHtml}${notesHtml}`;
+          return;
+        }
+      }
+
+      area.innerHTML = `<div class="sec-head"><h2>${esc(selSubj)} Chapters (${clusters.length})</h2><span>Tap any chapter to see all ways (Long, Short, Topic-Wise, Viva, Notes)</span></div>
+        <div class="ch-grid">${clusters.map(cl => {
+          const chips = cl.types.map(t => `<span class="chip ${TYPE_META[t]?.cls || ""}">${esc(TYPE_META[t]?.short || "Audio")}</span>`).join("");
+          return `<div class="ch-card" onclick='openCluster(${JSON.stringify(cl.key)})'>
+            <div class="ch-top">
+              <div style="min-width:0"><div class="ch-title">${esc(cl.title)}</div><div class="item-meta">${cl.items.length} audios &bull; ${cl.totalMb >= 1024 ? (cl.totalMb/1024).toFixed(2)+" GB" : cl.totalMb.toFixed(0)+" MB"}</div></div>
+              <span class="ch-num ${cl.badgeCls}">${esc(cl.badge)}</span>
+            </div>
+            <div class="ch-chips">${chips}</div>
+            ${cl.progress > 0 ? `<div class="prog-track"><div class="prog-fill" style="width:${cl.progress}%"></div></div>` : ""}
+          </div>`;
+        }).join("")}</div>`;
     }
+
+    function openDocById(id) {
+      for (const arr of Object.values(CATALOG.notes || {})) {
+        const found = arr.find(x => x.id === id);
+        if (found) return openDoc(found);
+      }
+    }
+    function openDoc(it) {
+      document.getElementById("docTitle").textContent = it.name;
+      document.getElementById("docFrame").src = API_BASE + `/api/doc/${it.id}?token=${encodeURIComponent(TOKEN)}`;
+      document.getElementById("docModal").classList.remove("hidden");
+    }
+    function closeDoc() { document.getElementById("docFrame").src = "about:blank"; document.getElementById("docModal").classList.add("hidden"); }
 
     function initWebAudioDSP() {
       if (audioCtx) return;
@@ -310,9 +647,10 @@
     async function playItem(it, startAt = null) {
       curItem = it;
       localStorage.setItem("rbse_last_item", JSON.stringify(it));
+      updateHero();
       document.getElementById("playerBar").classList.remove("hidden");
-      document.getElementById("pTitle").textContent = it.name.replace(/\.mp3$/i, "");
-      document.getElementById("pSub").textContent = (it.subject || "") + (ENHANCED ? " • Clarity Enhanced" : " • Studio Stream");
+      document.getElementById("pTitle").textContent = cleanName(it.name);
+      document.getElementById("pSub").textContent = `${it.subject || "Course"} • ${TYPE_META[it.ab_type]?.short || "Audio"}${ENHANCED ? " • Enhanced" : ""}`;
       let resumePos = startAt;
       if (resumePos === null) {
         try { const pr = await fetch(API_BASE + `/api/progress?token=${encodeURIComponent(TOKEN)}&item_id=${it.id}`); if (pr.ok) { const pj = await pr.json(); if (pj.position_sec > 3) resumePos = pj.position_sec; } } catch (_) {}
@@ -324,7 +662,7 @@
       audio.onloadedmetadata = () => { if (resumePos && resumePos < audio.duration - 2) audio.currentTime = resumePos; audio.play().catch(() => {}); };
       audio.play().catch(() => {});
       if ("mediaSession" in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({ title: it.name.replace(/\.mp3$/i,""), artist: "RBSE Master Audiobooks", album: it.subject || "Course" });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: cleanName(it.name), artist: "RBSE Master Audiobooks", album: it.subject || "Course" });
         navigator.mediaSession.setActionHandler("play", () => audio.play());
         navigator.mediaSession.setActionHandler("pause", () => audio.pause());
         navigator.mediaSession.setActionHandler("seekbackward", () => skip(-15));
@@ -332,7 +670,7 @@
         navigator.mediaSession.setActionHandler("previoustrack", () => playAdj(-1));
         navigator.mediaSession.setActionHandler("nexttrack", () => playAdj(1));
       }
-      renderList();
+      renderMain();
     }
 
     function playAdj(dir) {
@@ -345,7 +683,7 @@
     function skip(sec) { audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + sec)); }
     function seekTo(pct) { if (audio.duration) audio.currentTime = (pct / 100) * audio.duration; }
     function cycleSpeed() { speedIdx = (speedIdx + 1) % speeds.length; audio.playbackRate = speeds[speedIdx]; document.getElementById("speedBtn").textContent = speeds[speedIdx] + "x"; }
-    function toggleAutoNext() { AUTO_NEXT = !AUTO_NEXT; const b = document.getElementById("autoBtn"); b.textContent = "Auto-Next: " + (AUTO_NEXT ? "ON" : "OFF"); b.classList.toggle("on", AUTO_NEXT); }
+    function toggleAutoNext() { AUTO_NEXT = !AUTO_NEXT; const b = document.getElementById("autoBtn"); b.classList.toggle("on", AUTO_NEXT); }
     function toggleEnhance() {
       ENHANCED = !ENHANCED; const b = document.getElementById("enhBtn"); b.textContent = "Enhance: " + (ENHANCED ? "ON" : "OFF"); b.classList.toggle("on", ENHANCED);
       if (filterNode) filterNode.gain.value = ENHANCED ? 5 : 0;
@@ -364,11 +702,12 @@
     };
     setInterval(() => {
       if (curItem && !audio.paused && TOKEN) {
+        progMap[curItem.id] = { pos: audio.currentTime, dur: audio.duration || 0 };
+        localStorage.setItem("rbse_prog_map", JSON.stringify(progMap));
         fetch(API_BASE + "/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: TOKEN, item_id: curItem.id, position_sec: audio.currentTime, duration_sec: audio.duration || 0 }) }).catch(() => {});
       }
     }, 10000);
-    function openDoc(it) { document.getElementById("docTitle").textContent = it.name; document.getElementById("docFrame").src = API_BASE + `/api/doc/${it.id}?token=${encodeURIComponent(TOKEN)}`; document.getElementById("docModal").classList.remove("hidden"); }
-    function closeDoc() { document.getElementById("docFrame").src = "about:blank"; document.getElementById("docModal").classList.add("hidden"); }
+
     if (TOKEN) loadCatalog();
   </script>
 </body>
